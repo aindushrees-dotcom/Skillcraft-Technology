@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizForge — Task 03</title>
+<style>
+  :root{
+    --bg-deep:#0a0e1a;
+    --bg-panel:#111730;
+    --indigo:#4f46e5;
+    --violet:#7c3aed;
+    --teal:#14b8a6;
+    --teal-bright:#2dd4bf;
+    --text-hi:#eef1fb;
+    --text-mid:#9aa3c4;
+    --text-low:#5b6489;
+    --danger:#f87171;
+    --success:#34d399;
+    --glass-border:rgba(255,255,255,0.08);
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(79,70,229,0.25), transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(20,184,166,0.18), transparent 50%),
+      var(--bg-deep);
+    color:var(--text-hi);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .app{
+    width:100%;
+    max-width:640px;
+  }
+  .glass{
+    background:rgba(17,23,48,0.65);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    box-shadow:0 20px 60px rgba(0,0,0,0.45);
+  }
+  /* ---------- Header ---------- */
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+    padding:0 4px;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand-mark{
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;
+    box-shadow:0 4px 16px rgba(124,58,237,0.4);
+  }
+  .brand-name{font-weight:700;font-size:16px;letter-spacing:0.3px;}
+  .brand-tag{font-size:11px;color:var(--text-low);letter-spacing:1.5px;text-transform:uppercase;}
+  .badge{
+    font-size:11px;
+    color:var(--teal-bright);
+    background:rgba(20,184,166,0.12);
+    border:1px solid rgba(20,184,166,0.3);
+    padding:5px 12px;
+    border-radius:100px;
+    letter-spacing:0.5px;
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{padding:32px 28px;}
+  .hidden{display:none !important;}
+
+  /* Start screen */
+  #start-screen h1{
+    font-size:28px;
+    line-height:1.2;
+    margin-bottom:10px;
+    background:linear-gradient(120deg,#fff,#b9c0e8);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  #start-screen p.desc{
+    color:var(--text-mid);
+    font-size:14.5px;
+    line-height:1.6;
+    margin-bottom:24px;
+  }
+  .type-chip-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:28px;
+  }
+  .type-chip{
+    font-size:12px;
+    padding:6px 12px;
+    border-radius:100px;
+    border:1px solid var(--glass-border);
+    color:var(--text-mid);
+    background:rgba(255,255,255,0.03);
+  }
+  .btn{
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+    font-weight:600;
+    border-radius:12px;
+    transition:transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    color:#fff;
+    padding:14px 24px;
+    font-size:15px;
+    width:100%;
+    box-shadow:0 10px 30px rgba(79,70,229,0.35);
+  }
+  .btn-primary:hover{box-shadow:0 12px 36px rgba(124,58,237,0.5);}
+  .btn-secondary{
+    background:rgba(255,255,255,0.06);
+    color:var(--text-hi);
+    padding:12px 20px;
+    font-size:14px;
+    border:1px solid var(--glass-border);
+  }
+  .btn-secondary:hover{background:rgba(255,255,255,0.1);}
+
+  /* Quiz screen */
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    border-radius:100px;
+    background:rgba(255,255,255,0.08);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    border-radius:100px;
+    background:linear-gradient(90deg,var(--teal),var(--indigo));
+    transition:width 0.4s ease;
+  }
+  .progress-label{
+    font-size:12px;
+    color:var(--text-mid);
+    white-space:nowrap;
+    min-width:44px;
+    text-align:right;
+  }
+  .q-meta{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .q-type-badge{
+    font-size:10.5px;
+    letter-spacing:0.8px;
+    text-transform:uppercase;
+    color:var(--teal-bright);
+    background:rgba(20,184,166,0.1);
+    border:1px solid rgba(20,184,166,0.25);
+    padding:4px 10px;
+    border-radius:100px;
+  }
+  .timer{
+    font-size:12.5px;
+    color:var(--text-mid);
+    font-variant-numeric:tabular-nums;
+  }
+  .q-text{
+    font-size:19px;
+    font-weight:600;
+    line-height:1.45;
+    margin-bottom:22px;
+  }
+  .options{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-bottom:24px;
+  }
+  .option{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.03);
+    cursor:pointer;
+    font-size:14.5px;
+    transition:all 0.15s ease;
+  }
+  .option:hover{background:rgba(255,255,255,0.07);border-color:rgba(124,58,237,0.4);}
+  .option .marker{
+    width:20px;height:20px;
+    border-radius:6px;
+    border:2px solid var(--text-low);
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;
+    transition:all 0.15s ease;
+  }
+  .option.select-single .marker{border-radius:50%;}
+  .option.selected{
+    background:rgba(79,70,229,0.18);
+    border-color:var(--indigo);
+  }
+  .option.selected .marker{
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    border-color:transparent;
+    color:#fff;
+  }
+  .option.correct{
+    background:rgba(52,211,153,0.14);
+    border-color:var(--success);
+  }
+  .option.correct .marker{background:var(--success);border-color:transparent;color:#0a0e1a;}
+  .option.incorrect{
+    background:rgba(248,113,113,0.12);
+    border-color:var(--danger);
+  }
+  .option.incorrect .marker{background:var(--danger);border-color:transparent;color:#fff;}
+  .option.disabled{cursor:default;}
+
+  .blank-input{
+    width:100%;
+    padding:14px 16px;
+    border-radius:12px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.04);
+    color:var(--text-hi);
+    font-size:15px;
+    font-family:inherit;
+    margin-bottom:24px;
+    outline:none;
+    transition:border-color 0.15s ease;
+  }
+  .blank-input:focus{border-color:var(--indigo);}
+  .blank-input.correct{border-color:var(--success);background:rgba(52,211,153,0.1);}
+  .blank-input.incorrect{border-color:var(--danger);background:rgba(248,113,113,0.1);}
+
+  .feedback-line{
+    font-size:13px;
+    margin-bottom:16px;
+    padding:10px 14px;
+    border-radius:10px;
+    display:none;
+  }
+  .feedback-line.show{display:block;}
+  .feedback-line.correct-fb{background:rgba(52,211,153,0.1);color:var(--success);border:1px solid rgba(52,211,153,0.3);}
+  .feedback-line.incorrect-fb{background:rgba(248,113,113,0.1);color:var(--danger);border:1px solid rgba(248,113,113,0.3);}
+
+  .nav-row{
+    display:flex;
+    gap:10px;
+  }
+  .nav-row .btn-primary{flex:1;}
+  .nav-row .btn-secondary{flex:0 0 auto;}
+  .btn-primary:disabled{opacity:0.4;cursor:not-allowed;box-shadow:none;}
+
+  /* Score screen */
+  #score-screen{text-align:center;}
+  .score-ring-wrap{
+    display:flex;
+    justify-content:center;
+    margin-bottom:20px;
+  }
+  .score-ring{position:relative;width:160px;height:160px;}
+  .score-ring svg{transform:rotate(-90deg);}
+  .score-ring-bg{fill:none;stroke:rgba(255,255,255,0.08);stroke-width:10;}
+  .score-ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s ease;}
+  .score-ring-label{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+  }
+  .score-num{font-size:34px;font-weight:800;}
+  .score-den{font-size:12px;color:var(--text-mid);}
+  #score-title{font-size:20px;font-weight:700;margin-bottom:6px;}
+  #score-sub{font-size:14px;color:var(--text-mid);margin-bottom:26px;}
+  .score-actions{display:flex;gap:10px;}
+  .score-actions .btn{flex:1;}
+  .review-list{
+    text-align:left;
+    margin-top:26px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    max-height:260px;
+    overflow-y:auto;
+    padding-right:4px;
+  }
+  .review-item{
+    padding:12px 14px;
+    border-radius:10px;
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--glass-border);
+    font-size:12.5px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+  }
+  .review-icon{flex-shrink:0;font-size:14px;}
+  .review-item.ok{border-color:rgba(52,211,153,0.25);}
+  .review-item.bad{border-color:rgba(248,113,113,0.25);}
+  .review-q{color:var(--text-hi);margin-bottom:2px;}
+  .review-a{color:var(--text-mid);}
+
+  footer.credit{
+    text-align:center;
+    font-size:11px;
+    color:var(--text-low);
+    margin-top:18px;
+    letter-spacing:0.3px;
+  }
+
+  @media (max-width:480px){
+    .screen{padding:24px 18px;}
+    #start-screen h1{font-size:23px;}
+    .q-text{font-size:17px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div>
+        <div class="brand-name">QuizForge</div>
+        <div class="brand-tag">Task 03</div>
+      </div>
+    </div>
+    <div class="badge">SkillCraft Technology</div>
+  </div>
+
+  <div class="glass">
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen">
+      <h1>Quiz Game Application</h1>
+      <p class="desc">An interactive multiple-choice quiz that mixes question formats, tracks your answers as you go, and scores you at the end.</p>
+      <div class="type-chip-row">
+        <span class="type-chip">Single select</span>
+        <span class="type-chip">Multi select</span>
+        <span class="type-chip">Fill in the blank</span>
+      </div>
+      <button class="btn btn-primary" id="start-btn">Start Quiz</button>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="screen hidden">
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-label" id="progress-label">1 / 8</div>
+      </div>
+      <div class="q-meta">
+        <span class="q-type-badge" id="q-type-badge">Single select</span>
+        <span class="timer" id="score-live">Score: 0</span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+
+      <div class="options" id="options-wrap"></div>
+      <input type="text" class="blank-input hidden" id="blank-input" placeholder="Type your answer..." autocomplete="off">
+
+      <div class="feedback-line" id="feedback-line"></div>
+
+      <div class="nav-row">
+        <button class="btn btn-secondary" id="skip-btn">Skip</button>
+        <button class="btn btn-primary" id="submit-btn" disabled>Submit Answer</button>
+      </div>
+    </div>
+
+    <!-- SCORE SCREEN -->
+    <div id="score-screen" class="screen hidden">
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="160" height="160">
+            <circle class="score-ring-bg" cx="80" cy="80" r="70"></circle>
+            <circle class="score-ring-fill" id="score-ring-fill" cx="80" cy="80" r="70" stroke="url(#grad)"></circle>
+            <defs>
+              <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#2dd4bf"/>
+                <stop offset="100%" stop-color="#7c3aed"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="score-ring-label">
+            <div class="score-num" id="score-percent">0%</div>
+            <div class="score-den" id="score-fraction">0 / 0</div>
+          </div>
+        </div>
+      </div>
+      <div id="score-title"></div>
+      <div id="score-sub"></div>
+      <div class="score-actions">
+        <button class="btn btn-secondary" id="review-toggle">Review Answers</button>
+        <button class="btn btn-primary" id="retry-btn">Retry Quiz</button>
+      </div>
+      <div class="review-list hidden" id="review-list"></div>
+    </div>
+
+  </div>
+  <footer class="credit">Built for SkillCraft Technology Internship — Task 03</footer>
+</div>
+
+<script>
+(function(){
+
+  const QUESTIONS = [
+    {
+      type:"single",
+      text:"Which HTML tag is used to link an external CSS file?",
+      options:["<style>","<script>","<link>","<css>"],
+      correct:[2]
+    },
+    {
+      type:"multi",
+      text:"Which of the following are valid CSS units? (Select all that apply)",
+      options:["px","em","vh","kg","rem"],
+      correct:[0,1,2,4]
+    },
+    {
+      type:"blank",
+      text:"The CSS property used to control spacing inside an element's border is ______.",
+      accepted:["padding"]
+    },
+    {
+      type:"single",
+      text:"In JavaScript, which method converts a JSON string into an object?",
+      options:["JSON.stringify()","JSON.parse()","Object.parse()","JSON.toObject()"],
+      correct:[1]
+    },
+    {
+      type:"multi",
+      text:"Which of these are JavaScript array methods? (Select all that apply)",
+      options:["map()","filter()","fetch()","reduce()","render()"],
+      correct:[0,1,3]
+    },
+    {
+      type:"blank",
+      text:"The CSS layout module best suited for one-dimensional row or column alignment is ______.",
+      accepted:["flexbox","flex"]
+    },
+    {
+      type:"single",
+      text:"Which HTTP status code indicates a successful request?",
+      options:["404","500","200","301"],
+      correct:[2]
+    },
+    {
+      type:"multi",
+      text:"Which of these are valid ways to select an element in vanilla JS? (Select all that apply)",
+      options:["document.getElementById()","document.querySelector()","document.find()","document.querySelectorAll()"],
+      correct:[0,1,3]
+    }
+  ];
+
+  let current = 0;
+  let score = 0;
+  let selected = [];
+  let answered = false;
+  const responses = [];
+
+  const el = id => document.getElementById(id);
+  const startScreen = el('start-screen');
+  const quizScreen = el('quiz-screen');
+  const scoreScreen = el('score-screen');
+
+  el('start-btn').addEventListener('click', () => {
+    startScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    loadQuestion();
+  });
+
+  el('skip-btn').addEventListener('click', () => {
+    if(answered){ nextQuestion(); return; }
+    recordResponse(false, "Skipped");
+    nextQuestion();
+  });
+
+  el('submit-btn').addEventListener('click', () => {
+    if(!answered){
+      evaluateAnswer();
+    } else {
+      nextQuestion();
+    }
+  });
+
+  function loadQuestion(){
+    answered = false;
+    selected = [];
+    const q = QUESTIONS[current];
+
+    el('progress-label').textContent = (current+1) + " / " + QUESTIONS.length;
+    el('progress-fill').style.width = ((current)/QUESTIONS.length*100) + "%";
+    el('score-live').textContent = "Score: " + score;
+
+    const typeLabels = {single:"Single select", multi:"Multi select", blank:"Fill in the blank"};
+    el('q-type-badge').textContent = typeLabels[q.type];
+    el('q-text').textContent = q.text;
+
+    el('feedback-line').className = 'feedback-line';
+    el('feedback-line').textContent = '';
+    el('submit-btn').textContent = "Submit Answer";
+    el('submit-btn').disabled = true;
+    el('skip-btn').classList.remove('hidden');
+
+    const optionsWrap = el('options-wrap');
+    const blankInput = el('blank-input');
+    optionsWrap.innerHTML = '';
+
+    if(q.type === 'blank'){
+      optionsWrap.classList.add('hidden');
+      blankInput.classList.remove('hidden');
+      blankInput.value = '';
+      blankInput.className = 'blank-input';
+      blankInput.disabled = false;
+      blankInput.oninput = () => {
+        el('submit-btn').disabled = blankInput.value.trim().length === 0;
+      };
+    } else {
+      blankInput.classList.add('hidden');
+      optionsWrap.classList.remove('hidden');
+      q.options.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option' + (q.type === 'single' ? ' select-single' : '');
+        div.innerHTML = '<div class="marker"></div><div class="opt-text">'+opt+'</div>';
+        div.addEventListener('click', () => toggleOption(i, div, q.type));
+        optionsWrap.appendChild(div);
+      });
+    }
+  }
+
+  function toggleOption(i, div, type){
+    if(answered) return;
+    if(type === 'single'){
+      document.querySelectorAll('.option').forEach(o => {
+        o.classList.remove('selected');
+        o.querySelector('.marker').textContent = '';
+      });
+      div.classList.add('selected');
+      div.querySelector('.marker').textContent = '✓';
+      selected = [i];
+    } else {
+      const idx = selected.indexOf(i);
+      if(idx > -1){
+        selected.splice(idx,1);
+        div.classList.remove('selected');
+        div.querySelector('.marker').textContent = '';
+      } else {
+        selected.push(i);
+        div.classList.add('selected');
+        div.querySelector('.marker').textContent = '✓';
+      }
+    }
+    el('submit-btn').disabled = selected.length === 0;
+  }
+
+  function evaluateAnswer(){
+    const q = QUESTIONS[current];
+    answered = true;
+    let isCorrect = false;
+    let userAnswerText = '';
+
+    if(q.type === 'blank'){
+      const val = el('blank-input').value.trim().toLowerCase();
+      userAnswerText = el('blank-input').value.trim() || '(blank)';
+      isCorrect = q.accepted.includes(val);
+      const input = el('blank-input');
+      input.className = 'blank-input ' + (isCorrect ? 'correct' : 'incorrect');
+      input.disabled = true;
+      if(!isCorrect){
+        el('feedback-line').classList.add('show','incorrect-fb');
+        el('feedback-line').textContent = 'Correct answer: ' + q.accepted[0];
+      } else {
+        el('feedback-line').classList.add('show','correct-fb');
+        el('feedback-line').textContent = 'Correct!';
+      }
+    } else {
+      const correctSet = q.correct;
+      const selSet = selected.slice().sort();
+      const corSet = correctSet.slice().sort();
+      isCorrect = JSON.stringify(selSet) === JSON.stringify(corSet);
+      userAnswerText = selected.map(i => q.options[i]).join(', ');
+
+      document.querySelectorAll('.option').forEach((div, i) => {
+        div.classList.add('disabled');
+        if(correctSet.includes(i)){
+          div.classList.add('correct');
+          div.querySelector('.marker').textContent = '✓';
+        } else if(selected.includes(i)){
+          div.classList.add('incorrect');
+          div.querySelector('.marker').textContent = '✕';
+        }
+      });
+
+      el('feedback-line').classList.add('show', isCorrect ? 'correct-fb' : 'incorrect-fb');
+      el('feedback-line').textContent = isCorrect ? 'Correct!' : 'Correct answer: ' + correctSet.map(i=>q.options[i]).join(', ');
+    }
+
+    if(isCorrect) score++;
+    el('score-live').textContent = "Score: " + score;
+    recordResponse(isCorrect, userAnswerText);
+
+    el('submit-btn').disabled = false;
+    el('submit-btn').textContent = current === QUESTIONS.length - 1 ? "See Results" : "Next Question";
+    el('skip-btn').classList.add('hidden');
+  }
+
+  function recordResponse(isCorrect, userAnswerText){
+    const q = QUESTIONS[current];
+    if(responses.length === current) {
+      responses.push({q: q.text, correct: isCorrect, given: userAnswerText});
+    }
+  }
+
+  function nextQuestion(){
+    current++;
+    if(current >= QUESTIONS.length){
+      showScore();
+    } else {
+      loadQuestion();
+    }
+  }
+
+  function showScore(){
+    quizScreen.classList.add('hidden');
+    scoreScreen.classList.remove('hidden');
+
+    const total = QUESTIONS.length;
+    const pct = Math.round((score/total)*100);
+    el('score-percent').textContent = pct + '%';
+    el('score-fraction').textContent = score + ' / ' + total;
+
+    const circumference = 2 * Math.PI * 70;
+    const fillEl = el('score-ring-fill');
+    fillEl.style.strokeDasharray = circumference;
+    fillEl.style.strokeDashoffset = circumference;
+    setTimeout(() => {
+      fillEl.style.strokeDashoffset = circumference - (pct/100)*circumference;
+    }, 100);
+
+    let title, sub;
+    if(pct >= 80){ title = "Excellent work!"; sub = "You've got a strong grasp of the material."; }
+    else if(pct >= 50){ title = "Good effort!"; sub = "A bit more practice and you'll master this."; }
+    else { title = "Keep practicing!"; sub = "Review the topics below and try again."; }
+    el('score-title').textContent = title;
+    el('score-sub').textContent = sub;
+
+    const list = el('review-list');
+    list.innerHTML = '';
+    responses.forEach((r, i) => {
+      const div = document.createElement('div');
+      div.className = 'review-item ' + (r.correct ? 'ok' : 'bad');
+      div.innerHTML = '<span class="review-icon">'+(r.correct ? '✅' : '❌')+'</span>' +
+        '<div><div class="review-q">Q'+(i+1)+'. '+r.q+'</div>' +
+        '<div class="review-a">Your answer: '+r.given+'</div></div>';
+      list.appendChild(div);
+    });
+  }
+
+  el('review-toggle').addEventListener('click', () => {
+    const list = el('review-list');
+    list.classList.toggle('hidden');
+    el('review-toggle').textContent = list.classList.contains('hidden') ? 'Review Answers' : 'Hide Review';
+  });
+
+  el('retry-btn').addEventListener('click', () => {
+    current = 0; score = 0; responses.length = 0;
+    scoreScreen.classList.add('hidden');
+    quizScreen.classList.remove('hidden');
+    el('review-list').classList.add('hidden');
+    el('review-toggle').textContent = 'Review Answers';
+    loadQuestion();
+  });
+
+})();
+</script>
+
+</body>
+</html>
