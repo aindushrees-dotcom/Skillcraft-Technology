@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TicTacForge — Task 03 (Alternative)</title>
+<style>
+  :root{
+    --bg-deep:#0a0e1a;
+    --indigo:#4f46e5;
+    --violet:#7c3aed;
+    --teal:#14b8a6;
+    --teal-bright:#2dd4bf;
+    --text-hi:#eef1fb;
+    --text-mid:#9aa3c4;
+    --text-low:#5b6489;
+    --danger:#f87171;
+    --success:#34d399;
+    --amber:#fbbf24;
+    --glass-border:rgba(255,255,255,0.08);
+    --radius:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(79,70,229,0.28), transparent 45%),
+      radial-gradient(circle at 88% 90%, rgba(20,184,166,0.2), transparent 50%),
+      var(--bg-deep);
+    color:var(--text-hi);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .app{width:100%;max-width:460px;}
+  .glass{
+    background:rgba(17,23,48,0.65);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    box-shadow:0 20px 60px rgba(0,0,0,0.45);
+  }
+
+  /* Header */
+  .header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+    padding:0 4px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;}
+  .brand-mark{
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:15px;
+    box-shadow:0 4px 16px rgba(124,58,237,0.4);
+  }
+  .brand-name{font-weight:700;font-size:16px;letter-spacing:0.3px;}
+  .brand-tag{font-size:11px;color:var(--text-low);letter-spacing:1.5px;text-transform:uppercase;}
+  .badge{
+    font-size:11px;color:var(--teal-bright);
+    background:rgba(20,184,166,0.12);
+    border:1px solid rgba(20,184,166,0.3);
+    padding:5px 12px;border-radius:100px;letter-spacing:0.5px;
+  }
+
+  .screen{padding:28px 26px;}
+  .hidden{display:none !important;}
+
+  /* Mode select */
+  #mode-screen h1{
+    font-size:26px;line-height:1.2;margin-bottom:8px;
+    background:linear-gradient(120deg,#fff,#b9c0e8);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  #mode-screen p.desc{color:var(--text-mid);font-size:14px;line-height:1.6;margin-bottom:26px;}
+  .mode-grid{display:flex;flex-direction:column;gap:12px;margin-bottom:8px;}
+  .mode-card{
+    display:flex;align-items:center;gap:14px;
+    padding:16px 18px;border-radius:14px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.03);
+    cursor:pointer;
+    transition:all 0.18s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .mode-card::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg,rgba(124,58,237,0.16),rgba(20,184,166,0.1));
+    opacity:0;transition:opacity 0.2s ease;
+  }
+  .mode-card:hover{transform:translateY(-2px);border-color:rgba(124,58,237,0.45);box-shadow:0 10px 26px rgba(79,70,229,0.2);}
+  .mode-card:hover::before{opacity:1;}
+  .mode-icon{
+    width:42px;height:42px;border-radius:12px;flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    box-shadow:0 6px 16px rgba(79,70,229,0.3);
+  }
+  .mode-info{position:relative;z-index:1;}
+  .mode-title{font-weight:700;font-size:14.5px;margin-bottom:2px;}
+  .mode-sub{font-size:12.5px;color:var(--text-mid);}
+  .diff-row{
+    display:flex;gap:8px;margin-top:18px;
+    opacity:0;max-height:0;overflow:hidden;
+    transition:all 0.25s ease;
+  }
+  .diff-row.show{opacity:1;max-height:60px;margin-bottom:8px;}
+  .diff-chip{
+    flex:1;text-align:center;padding:10px 8px;border-radius:10px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.03);
+    font-size:12.5px;font-weight:600;color:var(--text-mid);
+    cursor:pointer;transition:all 0.15s ease;
+  }
+  .diff-chip:hover{border-color:rgba(124,58,237,0.4);color:var(--text-hi);}
+  .diff-chip.active{
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    border-color:transparent;color:#fff;
+  }
+
+  .btn{
+    border:none;cursor:pointer;font-family:inherit;font-weight:600;
+    border-radius:12px;transition:transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    color:#fff;padding:14px 24px;font-size:15px;width:100%;
+    box-shadow:0 10px 30px rgba(79,70,229,0.35);
+    margin-top:18px;
+  }
+  .btn-primary:hover{box-shadow:0 12px 36px rgba(124,58,237,0.5);}
+  .btn-secondary{
+    background:rgba(255,255,255,0.06);color:var(--text-hi);
+    padding:11px 18px;font-size:13.5px;border:1px solid var(--glass-border);
+  }
+  .btn-secondary:hover{background:rgba(255,255,255,0.1);}
+
+  /* Game screen */
+  .players-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:20px;
+  }
+  .player-chip{
+    display:flex;align-items:center;gap:8px;
+    padding:8px 12px;border-radius:100px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,0.03);
+    font-size:12.5px;font-weight:600;color:var(--text-mid);
+    transition:all 0.2s ease;
+  }
+  .player-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--text-low);}
+  .player-chip.turn{
+    border-color:rgba(124,58,237,0.5);
+    background:rgba(79,70,229,0.15);
+    color:var(--text-hi);
+    box-shadow:0 0 0 3px rgba(79,70,229,0.12);
+  }
+  .player-chip.turn .dot{background:var(--teal-bright);box-shadow:0 0 8px var(--teal-bright);}
+  .score-vs{font-size:11px;color:var(--text-low);font-weight:700;}
+
+  .status-line{
+    text-align:center;font-size:14px;font-weight:600;
+    color:var(--text-mid);margin-bottom:16px;min-height:20px;
+    transition:color 0.2s ease;
+  }
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    aspect-ratio:1;
+    margin-bottom:20px;
+    position:relative;
+  }
+  .cell{
+    background:rgba(255,255,255,0.03);
+    border:1px solid var(--glass-border);
+    border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-size:42px;font-weight:800;
+    cursor:pointer;
+    transition:all 0.15s ease;
+    position:relative;
+    user-select:none;
+  }
+  .cell:hover:not(.filled):not(.locked){
+    background:rgba(124,58,237,0.1);
+    border-color:rgba(124,58,237,0.4);
+    transform:translateY(-2px);
+  }
+  .cell.locked{cursor:default;}
+  .cell.filled{cursor:default;}
+  .cell.x{color:var(--teal-bright);text-shadow:0 0 18px rgba(45,212,191,0.5);}
+  .cell.o{color:#c4b5fd;text-shadow:0 0 18px rgba(124,58,237,0.55);}
+  .cell.win{
+    background:rgba(52,211,153,0.16);
+    border-color:var(--success);
+    animation:winPulse 0.6s ease;
+  }
+  .cell.mark-in{animation:markIn 0.25s ease both;}
+  @keyframes markIn{
+    from{transform:scale(0.3);opacity:0;}
+    to{transform:scale(1);opacity:1;}
+  }
+  @keyframes winPulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.06);}
+    100%{transform:scale(1);}
+  }
+
+  .action-row{display:flex;gap:10px;}
+  .action-row .btn{flex:1;margin-top:0;}
+
+  footer.credit{
+    text-align:center;font-size:11px;color:var(--text-low);
+    margin-top:18px;letter-spacing:0.3px;
+  }
+
+  @media (max-width:480px){
+    .screen{padding:22px 18px;}
+    #mode-screen h1{font-size:22px;}
+    .cell{font-size:34px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark">T</div>
+      <div>
+        <div class="brand-name">TicTacForge</div>
+        <div class="brand-tag">Task 03 · Alternative</div>
+      </div>
+    </div>
+    <div class="badge">SkillCraft Technology</div>
+  </div>
+
+  <div class="glass">
+
+    <!-- MODE SELECT SCREEN -->
+    <div id="mode-screen" class="screen">
+      <h1>Tic-Tac-Toe</h1>
+      <p class="desc">Play a friend on the same device, or challenge the computer across three difficulty levels.</p>
+      <div class="mode-grid">
+        <div class="mode-card" id="mode-pvp">
+          <div class="mode-icon">👥</div>
+          <div class="mode-info">
+            <div class="mode-title">Player vs Player</div>
+            <div class="mode-sub">Take turns on this device</div>
+          </div>
+        </div>
+        <div class="mode-card" id="mode-pvc">
+          <div class="mode-icon">🤖</div>
+          <div class="mode-info">
+            <div class="mode-title">Player vs Computer</div>
+            <div class="mode-sub">Choose a difficulty below</div>
+          </div>
+        </div>
+      </div>
+      <div class="diff-row" id="diff-row">
+        <div class="diff-chip" data-diff="easy">Easy</div>
+        <div class="diff-chip active" data-diff="medium">Medium</div>
+        <div class="diff-chip" data-diff="hard">Unbeatable</div>
+      </div>
+      <button class="btn btn-primary" id="play-btn">Start Game</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="screen hidden">
+      <div class="players-row">
+        <div class="player-chip" id="chip-x">
+          <span class="dot"></span>
+          <span id="chip-x-label">Player X</span>
+        </div>
+        <div class="score-vs" id="score-display">0 – 0 – 0</div>
+        <div class="player-chip" id="chip-o">
+          <span class="dot"></span>
+          <span id="chip-o-label">Player O</span>
+        </div>
+      </div>
+      <div class="status-line" id="status-line">Player X's turn</div>
+      <div class="board" id="board"></div>
+      <div class="action-row">
+        <button class="btn btn-secondary" id="change-mode-btn">Change Mode</button>
+        <button class="btn btn-primary" id="reset-btn" style="margin-top:0;">New Round</button>
+      </div>
+    </div>
+
+  </div>
+  <footer class="credit">Built for SkillCraft Technology Internship — Task 03 (Alternative)</footer>
+</div>
+
+<script>
+(function(){
+  const el = id => document.getElementById(id);
+  const modeScreen = el('mode-screen');
+  const gameScreen = el('game-screen');
+  const boardEl = el('board');
+
+  let mode = 'pvp';       // 'pvp' | 'pvc'
+  let difficulty = 'medium';
+  let board = Array(9).fill(null);
+  let currentPlayer = 'X';
+  let gameOver = false;
+  let scores = {X:0, O:0, draw:0};
+  let cellEls = [];
+
+  const WIN_LINES = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+
+  // ---------- Mode selection ----------
+  el('mode-pvp').addEventListener('click', () => selectMode('pvp'));
+  el('mode-pvc').addEventListener('click', () => selectMode('pvc'));
+
+  function selectMode(m){
+    mode = m;
+    document.querySelectorAll('.mode-card').forEach(c => c.style.borderColor = '');
+    el('mode-' + m).style.borderColor = 'rgba(124,58,237,0.6)';
+    el('diff-row').classList.toggle('show', m === 'pvc');
+  }
+  selectMode('pvp');
+
+  document.querySelectorAll('.diff-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.diff-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      difficulty = chip.dataset.diff;
+    });
+  });
+
+  el('play-btn').addEventListener('click', () => {
+    modeScreen.classList.add('hidden');
+    gameScreen.classList.remove('hidden');
+    el('chip-x-label').textContent = 'Player X';
+    el('chip-o-label').textContent = mode === 'pvc' ? 'Computer' : 'Player O';
+    scores = {X:0, O:0, draw:0};
+    updateScoreDisplay();
+    startRound();
+  });
+
+  el('change-mode-btn').addEventListener('click', () => {
+    gameScreen.classList.add('hidden');
+    modeScreen.classList.remove('hidden');
+  });
+
+  el('reset-btn').addEventListener('click', startRound);
+
+  // ---------- Board setup ----------
+  function buildBoard(){
+    boardEl.innerHTML = '';
+    cellEls = [];
+    for(let i=0;i<9;i++){
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.dataset.i = i;
+      cell.addEventListener('click', () => handleCellClick(i));
+      boardEl.appendChild(cell);
+      cellEls.push(cell);
+    }
+  }
+
+  function startRound(){
+    board = Array(9).fill(null);
+    currentPlayer = 'X';
+    gameOver = false;
+    buildBoard();
+    updateTurnUI();
+    el('status-line').textContent = "Player X's turn";
+  }
+
+  function handleCellClick(i){
+    if(gameOver || board[i]) return;
+    if(mode === 'pvc' && currentPlayer === 'O') return; // computer's turn, ignore clicks
+    placeMark(i, currentPlayer);
+  }
+
+  function placeMark(i, player){
+    board[i] = player;
+    const cell = cellEls[i];
+    cell.textContent = player;
+    cell.classList.add('filled', player.toLowerCase(), 'mark-in');
+
+    const result = checkWinner();
+    if(result){
+      finishRound(result);
+      return;
+    }
+    if(board.every(v => v)){
+      finishRound({draw:true});
+      return;
+    }
+
+    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+    updateTurnUI();
+
+    if(mode === 'pvc' && currentPlayer === 'O' && !gameOver){
+      el('status-line').textContent = 'Computer is thinking...';
+      lockBoard(true);
+      setTimeout(() => {
+        const move = computerMove();
+        lockBoard(false);
+        if(move !== null && !gameOver) placeMark(move, 'O');
+      }, 450);
+    }
+  }
+
+  function lockBoard(state){
+    cellEls.forEach(c => { if(!c.classList.contains('filled')) c.classList.toggle('locked', state); });
+  }
+
+  function updateTurnUI(){
+    el('chip-x').classList.toggle('turn', currentPlayer === 'X' && !gameOver);
+    el('chip-o').classList.toggle('turn', currentPlayer === 'O' && !gameOver);
+    if(!gameOver){
+      const label = currentPlayer === 'X' ? 'Player X' : (mode === 'pvc' ? 'Computer' : 'Player O');
+      el('status-line').textContent = label + "'s turn";
+    }
+  }
+
+  function checkWinner(){
+    for(const line of WIN_LINES){
+      const [a,b,c] = line;
+      if(board[a] && board[a] === board[b] && board[a] === board[c]){
+        return {winner: board[a], line};
+      }
+    }
+    return null;
+  }
+
+  function finishRound(result){
+    gameOver = true;
+    el('chip-x').classList.remove('turn');
+    el('chip-o').classList.remove('turn');
+
+    if(result.draw){
+      scores.draw++;
+      el('status-line').textContent = "It's a draw!";
+      el('status-line').style.color = 'var(--amber)';
+    } else {
+      scores[result.winner]++;
+      result.line.forEach(i => cellEls[i].classList.add('win'));
+      const winnerLabel = result.winner === 'X' ? 'Player X' : (mode === 'pvc' ? 'Computer' : 'Player O');
+      el('status-line').textContent = winnerLabel + ' wins!';
+      el('status-line').style.color = result.winner === 'X' ? 'var(--teal-bright)' : '#c4b5fd';
+    }
+    updateScoreDisplay();
+    setTimeout(() => { el('status-line').style.color = ''; }, 2000);
+  }
+
+  function updateScoreDisplay(){
+    el('score-display').textContent = scores.X + ' – ' + scores.draw + ' – ' + scores.O;
+  }
+
+  // ---------- Computer AI ----------
+  function computerMove(){
+    const empty = board.map((v,i)=>v?null:i).filter(v=>v!==null);
+    if(empty.length === 0) return null;
+
+    if(difficulty === 'easy'){
+      return empty[Math.floor(Math.random()*empty.length)];
+    }
+    if(difficulty === 'medium'){
+      // 60% optimal, 40% random for a beatable-but-sharp opponent
+      if(Math.random() < 0.6){
+        return bestMove();
+      }
+      return empty[Math.floor(Math.random()*empty.length)];
+    }
+    // hard = unbeatable minimax
+    return bestMove();
+  }
+
+  function bestMove(){
+    let bestScore = -Infinity;
+    let move = null;
+    for(let i=0;i<9;i++){
+      if(!board[i]){
+        board[i] = 'O';
+        const score = minimax(board, 0, false);
+        board[i] = null;
+        if(score > bestScore){
+          bestScore = score;
+          move = i;
+        }
+      }
+    }
+    return move;
+  }
+
+  function minimax(bd, depth, isMax){
+    const winner = evalWinner(bd);
+    if(winner === 'O') return 10 - depth;
+    if(winner === 'X') return depth - 10;
+    if(bd.every(v=>v)) return 0;
+
+    if(isMax){
+      let best = -Infinity;
+      for(let i=0;i<9;i++){
+        if(!bd[i]){
+          bd[i] = 'O';
+          best = Math.max(best, minimax(bd, depth+1, false));
+          bd[i] = null;
+        }
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for(let i=0;i<9;i++){
+        if(!bd[i]){
+          bd[i] = 'X';
+          best = Math.min(best, minimax(bd, depth+1, true));
+          bd[i] = null;
+        }
+      }
+      return best;
+    }
+  }
+
+  function evalWinner(bd){
+    for(const line of WIN_LINES){
+      const [a,b,c] = line;
+      if(bd[a] && bd[a] === bd[b] && bd[a] === bd[c]) return bd[a];
+    }
+    return null;
+  }
+
+})();
+</script>
+
+</body>
+</html>
